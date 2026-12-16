@@ -4209,18 +4209,39 @@ if(stage){
   pill.onclick=openPanel;
   document.getElementById("mkaiClose").onclick=closePanel;
 
-  /* ---- voice ---- */
+  /* ---- voice (female) ---- */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var FEMALE_VOICES=["zira","samantha","google uk english female","aria","jenny","emma","joanna","salli","kendra","kimberly","amy","nicole","russell female","karen","moira","tessa","veena","lekha","priya","kalpana","heera","swara","aisha","fatima","maryam","hoda","salma","zeina","laila","amira","female","woman"];
+  var MALE_VOICES=["david","daniel","alex","fred","george","ryan","brian","matthew","justin","joey","male","man "];
+  function pickFemaleVoice(lang){
+    if(!window.speechSynthesis) return null;
+    var vs=speechSynthesis.getVoices()||[];
+    if(!vs.length) return null;
+    var pre=(lang||"en").split("-")[0].toLowerCase();
+    var full=(lang||"").toLowerCase();
+    function score(x){
+      var n=(x.name||"").toLowerCase(), l=(x.lang||"").toLowerCase().replace("_","-"), s=0;
+      if(l===full) s+=40; else if(l.indexOf(pre)===0) s+=30;
+      for(var i=0;i<FEMALE_VOICES.length;i++){ if(n.indexOf(FEMALE_VOICES[i])>-1){ s+=50-i; break; } }
+      for(var j=0;j<MALE_VOICES.length;j++){ if(n.indexOf(MALE_VOICES[j])>-1){ s-=60; break; } }
+      if(x.localService) s+=2;
+      return s;
+    }
+    var ranked=vs.slice().sort(function(a,b){return score(b)-score(a);});
+    return score(ranked[0])>0 ? ranked[0] : null;
+  }
+  if(window.speechSynthesis){
+    speechSynthesis.getVoices();
+    if(speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged",function(){ speechSynthesis.getVoices(); });
+  }
   function speak(text, done){
     if(!window.speechSynthesis){ if(done)done(); return; }
     speechSynthesis.cancel();
     var u=new SpeechSynthesisUtterance(text);
     var dl=detectLang(text); if(dl)lastLang=dl;
-    u.lang=lastLang; u.rate=1.02;
-    var vs=speechSynthesis.getVoices();
-    var pre=lastLang.split("-")[0].toLowerCase();
-    var v=vs.filter(function(x){return x.lang.toLowerCase().indexOf(pre)===0;})[0];
-    if(v)u.voice=v;
+    u.lang=lastLang; u.rate=0.99; u.pitch=1.1;
+    var v=pickFemaleVoice(lastLang);
+    if(v){ u.voice=v; if(v.lang) u.lang=v.lang; }
     var called=false; function fin(){ if(!called){called=true; if(done)done();} }
     u.onend=fin; u.onerror=fin;
     speechSynthesis.speak(u);
