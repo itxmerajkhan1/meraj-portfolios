@@ -4149,9 +4149,21 @@ if(stage){
     setTimeout(function(){ typing.remove(); addMsg(msgs,"bot",html); if(done)done(); },
       Math.min(1400, 450 + plain(html).length*4));
   }
+  var pendingLead=false;
   function userSay(text){
     text=(text||"").trim(); if(!text) return;
     addMsg(msgs,"user",esc(text));
+    if(pendingLead){
+      pendingLead=false;
+      var link=WA+"?text="+encodeURIComponent("Hi Meraj, "+text+" — I want to book a call about my project.");
+      botSay("Perfect, thank you. Tap here to send this to Meraj on WhatsApp and he will confirm your call time: <a href=\""+link+"\" target=\"_blank\" rel=\"noopener\">Send on WhatsApp</a><br>It takes about a minute.");
+      return;
+    }
+    if(text==="Book a call"){
+      pendingLead=true;
+      botSay("Great — it takes about a minute. Tell me your <b>name</b>, your <b>business</b> and a <b>good time</b> for the call, in one message. Example: <i>Ali, dental clinic in Dubai, tomorrow 5 PM</i>");
+      return;
+    }
     botSay(reply(text));
   }
   document.getElementById("mkaiSend").onclick=function(){ userSay(input.value); input.value=""; };
@@ -4189,14 +4201,14 @@ if(stage){
       addMsg(transcript,"bot","Your browser can't listen here (voice input works best in Chrome). Please end the call and type in chat, or WhatsApp Meraj at +92 332 3242608.");
       return;
     }
-    setStatus("Listening<span class=\"mkai-wave\"><i></i><i></i><i></i><i></i></span>");
+    setStatus("Listening · <span id=\"mkaiTimer\">"+fmtTime(callSecs)+"</span><span class=\"mkai-wave\"><i></i><i></i><i></i><i></i></span>");
     recogWanted=true;
     recog=new SR(); recog.lang="en-US"; recog.interimResults=false; recog.maxAlternatives=1;
     recog.onresult=function(e){
       var said=e.results[0][0].transcript;
       addMsg(transcript,"user",esc(said)); addMsg(msgs,"user",esc(said));
       var ans=reply(said);
-      setStatus("Speaking<span class=\"mkai-wave\"><i></i><i></i><i></i><i></i></span>");
+      setStatus("Speaking · <span id=\"mkaiTimer\">"+fmtTime(callSecs)+"</span><span class=\"mkai-wave\"><i></i><i></i><i></i><i></i></span>");
       addMsg(transcript,"bot",ans); addMsg(msgs,"bot",ans);
       speak(plain(ans), function(){ if(inCall) listen(); });
     };
@@ -4213,20 +4225,25 @@ if(stage){
     recog.onend=function(){};
     try{ recog.start(); }catch(e){ setTimeout(listen,800); }
   }
+  var callSecs=0, callTick=null;
+  function fmtTime(sec){ var m=Math.floor(sec/60), ss=sec%60; return (m<10?"0":"")+m+":"+(ss<10?"0":"")+ss; }
   function startCall(){
     inCall=true; callScr.hidden=false; transcript.innerHTML="";
-    setStatus("Calling…");
+    callSecs=0; clearInterval(callTick);
+    callTick=setInterval(function(){ callSecs++; var t=document.getElementById("mkaiTimer"); if(t)t.textContent=fmtTime(callSecs); },1000);
+    setStatus("Calling… <span id=\"mkaiTimer\">00:00</span>");
     callTimers.push(setTimeout(function(){
       if(!inCall) return;
       var greet="Hi, I'm Meraj's AI assistant. Ask me about his services, prices or projects.";
       addMsg(transcript,"bot",greet); addMsg(msgs,"bot",greet);
-      setStatus("Speaking<span class=\"mkai-wave\"><i></i><i></i><i></i><i></i></span>");
+      setStatus("Speaking · <span id=\"mkaiTimer\">"+fmtTime(callSecs)+"</span><span class=\"mkai-wave\"><i></i><i></i><i></i><i></i></span>");
       speak(greet, function(){ if(inCall) listen(); });
     },1400));
   }
   function endCall(silent){
     if(!inCall && callScr.hidden) return;
     inCall=false; recogWanted=false;
+    clearInterval(callTick);
     callTimers.forEach(clearTimeout); callTimers=[];
     if(recog){ try{recog.stop();}catch(e){} recog=null; }
     if(window.speechSynthesis) speechSynthesis.cancel();
