@@ -3959,5 +3959,297 @@ if(stage){
   },{threshold:.25}).observe(board);
 })();
 </script>
+<!-- MK AI ASSISTANT WIDGET -->
+<style>
+  .mkai-pill{position:fixed;right:20px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:90;display:flex;align-items:center;gap:11px;padding:9px 18px 9px 10px;border:1.5px solid var(--ink);border-radius:999px;background:var(--cream);color:var(--ink);cursor:pointer;box-shadow:0 16px 38px rgba(23,18,14,.22);text-align:left;transition:transform .25s ease,opacity .25s ease;font-family:var(--disp)}
+  .mkai-pill:hover{transform:translateY(-2px)}
+  .mkai-pill img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:1.5px solid var(--ink)}
+  .mkai-pill b{display:block;font-size:14.5px;font-weight:850;line-height:1.15}
+  .mkai-pill span{display:block;font-size:12px;color:var(--taupe2);font-weight:650;margin-top:1px}
+  .mkai-pill .mkai-dot{position:absolute;top:8px;left:44px;width:11px;height:11px;border-radius:50%;background:#25D366;border:2px solid var(--cream)}
+  .mkai-pill[hidden]{display:none}
+  .mkai-panel{position:fixed;right:20px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:95;width:min(384px,calc(100vw - 24px));height:min(600px,calc(100dvh - 112px));display:flex;flex-direction:column;background:var(--cream);color:var(--ink);border:1.5px solid var(--ink);border-radius:22px;overflow:hidden;box-shadow:0 28px 70px rgba(23,18,14,.32);font-family:var(--disp);animation:mkai-in .32s cubic-bezier(.22,1,.36,1)}
+  .mkai-panel[hidden]{display:none}
+  @keyframes mkai-in{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+  .mkai-head{display:flex;align-items:center;gap:11px;padding:13px 14px;border-bottom:1.5px solid var(--line-soft);background:var(--paper)}
+  .mkai-head img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:1.5px solid var(--ink)}
+  .mkai-head .mkai-name{flex:1;min-width:0}
+  .mkai-head .mkai-name b{display:block;font-size:15.5px;font-weight:850;line-height:1.15}
+  .mkai-head .mkai-name span{font-size:12px;color:var(--taupe2);font-weight:650}
+  .mkai-callbtn{display:flex;align-items:center;gap:6px;border:1.5px solid var(--ink);background:var(--ink);color:var(--cream);border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}
+  .mkai-callbtn:hover{background:var(--red);border-color:var(--red)}
+  .mkai-x{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line-soft);background:transparent;color:var(--ink);font-size:16px;cursor:pointer;line-height:1}
+  .mkai-msgs{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px}
+  .mkai-msg{max-width:84%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.5;font-weight:550;word-wrap:break-word}
+  .mkai-msg.bot{align-self:flex-start;background:#fff;border:1.5px solid var(--line-soft);border-bottom-left-radius:5px}
+  .mkai-msg.user{align-self:flex-end;background:var(--ink);color:var(--cream);border-bottom-right-radius:5px}
+  .mkai-msg a{color:var(--red);font-weight:800}
+  .mkai-msg.user a{color:#ffb3a3}
+  .mkai-typing{align-self:flex-start;background:#fff;border:1.5px solid var(--line-soft);border-radius:16px;border-bottom-left-radius:5px;padding:12px 14px;display:flex;gap:5px}
+  .mkai-typing i{width:7px;height:7px;border-radius:50%;background:var(--taupe);animation:mkai-blink 1s infinite}
+  .mkai-typing i:nth-child(2){animation-delay:.18s}.mkai-typing i:nth-child(3){animation-delay:.36s}
+  @keyframes mkai-blink{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+  .mkai-chips{display:flex;flex-wrap:wrap;gap:7px;padding:0 14px 10px}
+  .mkai-chip{border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit}
+  .mkai-chip:hover{background:var(--ink);color:var(--cream)}
+  .mkai-foot{padding:10px 12px 8px;border-top:1.5px solid var(--line-soft);background:var(--paper)}
+  .mkai-row{display:flex;align-items:center;gap:8px}
+  .mkai-input{flex:1;min-width:0;border:1.5px solid var(--line-soft);border-radius:999px;padding:11px 15px;font-size:14px;font-family:inherit;background:#fff;color:var(--ink);outline:none}
+  .mkai-input:focus{border-color:var(--ink)}
+  .mkai-iconbtn{flex:none;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+  .mkai-iconbtn.listening{background:var(--red);border-color:var(--red);color:#fff;animation:mkai-pulse 1.2s infinite}
+  .mkai-send{background:var(--ink);color:var(--cream)}
+  .mkai-send:hover{background:var(--red);border-color:var(--red)}
+  @keyframes mkai-pulse{0%{box-shadow:0 0 0 0 rgba(232,68,42,.45)}100%{box-shadow:0 0 0 14px rgba(232,68,42,0)}}
+  .mkai-note{font-size:10.5px;color:var(--taupe2);text-align:center;margin:8px 4px 2px;font-weight:600;line-height:1.4}
+  /* call screen */
+  .mkai-call{position:absolute;inset:0;z-index:5;background:radial-gradient(120% 90% at 50% 0%,#2b2118 0%,#14100c 55%,#0c0a08 100%);color:#F3F1EA;display:flex;flex-direction:column;align-items:center;padding:34px 18px 20px}
+  .mkai-call[hidden]{display:none}
+  .mkai-rings{position:relative;width:168px;height:168px;margin-top:8px;flex:none}
+  .mkai-rings img{position:absolute;inset:24px;width:120px;height:120px;border-radius:50%;object-fit:cover;border:2px solid rgba(243,241,234,.85)}
+  .mkai-rings i{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(243,241,234,.35);animation:mkai-ring 2.4s ease-out infinite}
+  .mkai-rings i:nth-child(2){animation-delay:.8s}.mkai-rings i:nth-child(3){animation-delay:1.6s}
+  @keyframes mkai-ring{0%{transform:scale(.62);opacity:.9}100%{transform:scale(1.12);opacity:0}}
+  .mkai-call h3{margin:20px 0 4px;font-size:21px;font-weight:850}
+  .mkai-status{font-size:13.5px;color:rgba(243,241,234,.72);font-weight:650;min-height:20px}
+  .mkai-status .mkai-wave{display:inline-flex;gap:3px;vertical-align:middle;margin-left:8px}
+  .mkai-status .mkai-wave i{width:3px;height:12px;background:#E8442A;border-radius:2px;animation:mkai-wave .7s ease-in-out infinite}
+  .mkai-status .mkai-wave i:nth-child(2){animation-delay:.12s}.mkai-status .mkai-wave i:nth-child(3){animation-delay:.24s}.mkai-status .mkai-wave i:nth-child(4){animation-delay:.36s}
+  @keyframes mkai-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1.25)}}
+  .mkai-transcript{flex:1;width:100%;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:18px 2px 10px;mask-image:linear-gradient(180deg,transparent,#000 12%)}
+  .mkai-transcript .mkai-msg{font-size:13.5px}
+  .mkai-transcript .mkai-msg.bot{background:rgba(243,241,234,.12);border-color:rgba(243,241,234,.22);color:#F3F1EA}
+  .mkai-transcript .mkai-msg.user{background:#E8442A;color:#fff}
+  .mkai-transcript .mkai-msg a{color:#ffb3a3}
+  .mkai-end{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:none;color:#F3F1EA;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:750}
+  .mkai-end .mkai-endbtn{width:62px;height:62px;border-radius:50%;background:#E8442A;display:grid;place-items:center;box-shadow:0 14px 34px rgba(232,68,42,.45);transition:transform .2s}
+  .mkai-end:hover .mkai-endbtn{transform:scale(1.07)}
+  @media (max-width:520px){
+    .mkai-pill{right:12px;bottom:calc(84px + env(safe-area-inset-bottom));padding:8px 14px 8px 8px}
+    .mkai-pill b{font-size:13.5px}.mkai-pill span{font-size:11px}
+    .mkai-pill img{width:38px;height:38px}.mkai-pill .mkai-dot{left:38px}
+    .mkai-panel{right:12px;left:12px;width:auto;bottom:calc(84px + env(safe-area-inset-bottom));height:min(620px,calc(100dvh - 104px))}
+  }
+  @media (prefers-reduced-motion:reduce){.mkai-rings i,.mkai-typing i,.mkai-status .mkai-wave i{animation:none}.mkai-panel{animation:none}}
+</style>
+<button class="mkai-pill" id="mkaiPill" aria-label="Talk to Meraj's AI assistant">
+  <img class="mkai-photo" alt="Meraj Khan" /><span class="mkai-dot"></span>
+  <span><b>Talk to my AI assistant</b><span>Voice or chat, English ya Roman Urdu</span></span>
+</button>
+<section class="mkai-panel" id="mkaiPanel" hidden aria-label="Meraj's AI assistant chat">
+  <div class="mkai-head">
+    <img class="mkai-photo" alt="Meraj Khan" />
+    <div class="mkai-name"><b>Meraj's AI assistant</b><span>Online · replies instantly</span></div>
+    <button class="mkai-callbtn" id="mkaiCallBtn" aria-label="Start voice call">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.4 21 3 13.6 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.24.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg>
+      Call</button>
+    <button class="mkai-x" id="mkaiClose" aria-label="Close chat">✕</button>
+  </div>
+  <div class="mkai-msgs" id="mkaiMsgs"></div>
+  <div class="mkai-chips" id="mkaiChips"></div>
+  <div class="mkai-foot">
+    <div class="mkai-row">
+      <input class="mkai-input" id="mkaiInput" type="text" placeholder="Type a message…" autocomplete="off" />
+      <button class="mkai-iconbtn" id="mkaiMic" aria-label="Speak your message">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+      </button>
+      <button class="mkai-iconbtn mkai-send" id="mkaiSend" aria-label="Send message">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21.85 12 3.4 3.6l-.01 6.53L14 12 3.39 13.87z"/></svg>
+      </button>
+    </div>
+    <p class="mkai-note">AI assistant. It can make mistakes; Meraj confirms anything that matters.</p>
+  </div>
+  <div class="mkai-call" id="mkaiCall" hidden>
+    <div class="mkai-rings"><i></i><i></i><i></i><img class="mkai-photo" alt="Meraj Khan" /></div>
+    <h3>Meraj's AI assistant</h3>
+    <div class="mkai-status" id="mkaiStatus">Calling…</div>
+    <div class="mkai-transcript" id="mkaiTranscript"></div>
+    <button class="mkai-end" id="mkaiEnd">
+      <span class="mkai-endbtn"><svg width="27" height="27" viewBox="0 0 24 24" fill="#fff" style="transform:rotate(135deg)"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.4 21 3 13.6 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.24.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg></span>
+      End call
+    </button>
+  </div>
+</section>
+<script>
+(function(){
+  var PHOTO = "data:image/jpeg;base64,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";
+  document.querySelectorAll(".mkai-photo").forEach(function(im){ im.src = PHOTO; });
+  var pill=document.getElementById("mkaiPill"), panel=document.getElementById("mkaiPanel"),
+      msgs=document.getElementById("mkaiMsgs"), chipsBox=document.getElementById("mkaiChips"),
+      input=document.getElementById("mkaiInput"), callScr=document.getElementById("mkaiCall"),
+      statusEl=document.getElementById("mkaiStatus"), transcript=document.getElementById("mkaiTranscript");
+  var WA="https://wa.me/923323242608";
+  var greeted=false, inCall=false, recog=null, recogWanted=false, callTimers=[];
+
+  function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+  function addMsg(box, who, html){
+    var d=document.createElement("div"); d.className="mkai-msg "+who; d.innerHTML=html;
+    box.appendChild(d); box.scrollTop=box.scrollHeight; return d;
+  }
+  function plain(html){ var d=document.createElement("div"); d.innerHTML=html; return d.textContent; }
+
+  var CHIPS=["Services","Prices","Projects","Book a call"];
+  CHIPS.forEach(function(c){
+    var b=document.createElement("button"); b.className="mkai-chip"; b.textContent=c;
+    b.onclick=function(){ userSay(c); }; chipsBox.appendChild(b);
+  });
+
+  function isUrdu(t){
+    return /\b(kya|hai|hain|kitna|kitne|kaise|kaisa|mujhe|chahiye|batao|bata|karna|karo|kar|wala|wali|aap|tum|mera|meri|bhi|nahi|nhi|acha|theek|shukriya|assalam|walaikum|kaam|banao|banana|lagao|rate|paisa|paise|rupay|mein|par|se|ko|ka|ki|ke|ho|hoga|milega|doge|dogay)\b/i.test(t);
+  }
+  function reply(raw){
+    var t=" "+raw.toLowerCase()+" ", ur=isUrdu(raw);
+    function has(){ for(var i=0;i<arguments.length;i++) if(t.indexOf(arguments[i])>-1) return true; return false; }
+    if(has("assalam","hello"," hi ","hey","salam"))
+      return ur ? "Walaikum assalam! Main Meraj ka AI assistant hun. Services, prices ya projects, jo poochna hai pooch lein."
+                : "Hello! I'm Meraj's AI assistant. Ask me about his services, prices or projects.";
+    if(has("kitna time","kitne din","how long","time lagega","time lagay"))
+      return ur ? "Time kaam pe depend karta hai — landing page aam tor pe kuch din me, bari website zyada waqt leti hai. Sahi time Meraj khud confirm karega: <a href=\""+WA+"\" target=\"_blank\" rel=\"noopener\">WhatsApp +92 332 3242608</a>"
+                : "Timing depends on the work — a landing page usually takes a few days, bigger sites take longer. Meraj confirms the exact timeline himself: <a href=\""+WA+"\" target=\"_blank\" rel=\"noopener\">WhatsApp +92 332 3242608</a>";
+    if(has("price","prices","cost","charge","kitna","kitne","rate","package","paisa","paise","rupay","budget"))
+      return ur ? "Meraj ke website packages ye hain:<br>• <b>Basic Landing Page — Rs 8,000</b><br>• <b>Standard Business Website — Rs 18,000</b><br>• <b>Premium E-commerce / Booking — Rs 35,000</b><br>Domain aur hosting client khud pay karta hai, aur kaam shuru hone se pehle 50% advance hota hai. Aap ko kis type ki website chahiye?"
+                : "Meraj's website packages:<br>• <b>Basic Landing Page — Rs 8,000</b><br>• <b>Standard Business Website — Rs 18,000</b><br>• <b>Premium E-commerce / Booking — Rs 35,000</b><br>Domain and hosting are paid by the client, with 50% advance before work starts. What kind of website do you need?";
+    if(has("service","services","kya karte","kya karta","offer","kaam kya","banate","banata"))
+      return ur ? "Meraj ye banata hai:<br>• <b>Websites</b> — landing pages, business sites, e-commerce<br>• <b>AI chatbot / AI receptionist</b> — booking aur sawalon ke jawab khud deta hai<br>• <b>Booking systems</b> — clinics, gyms, restaurants ke liye<br>• <b>3D aur animated websites</b> — premium interactive experience<br>Kis cheez me interest hai?"
+                : "Meraj builds:<br>• <b>Websites</b> — landing pages, business sites, e-commerce<br>• <b>AI chatbots / AI receptionists</b> — bookings and answers on autopilot<br>• <b>Booking systems</b> — for clinics, gyms and restaurants<br>• <b>3D and animated websites</b> — premium interactive experiences<br>What are you interested in?";
+    if(has("project","projects","portfolio","work","kaam dikhao","demo","example"))
+      return ur ? "Meraj ke kuch projects:<br>• <a href=\"https://refine-clinic-ai.netlify.app/\" target=\"_blank\" rel=\"noopener\">Clinic AI Receptionist</a> — AI booking assistant, live try karein<br>• <a href=\"https://itxmerajkhan1.github.io/stadium/\" target=\"_blank\" rel=\"noopener\">Stadium Ticketing</a> — 3D seat booking<br>• <a href=\"https://preplab-ecat.netlify.app/\" target=\"_blank\" rel=\"noopener\">PrepLab</a> — ECAT study portal<br>• <a href=\"https://estudentportal.netlify.app/\" target=\"_blank\" rel=\"noopener\">ILMORA</a> — learning portal<br>Baaki sab isi site ke Projects page pe hain."
+                : "Some of Meraj's projects:<br>• <a href=\"https://refine-clinic-ai.netlify.app/\" target=\"_blank\" rel=\"noopener\">Clinic AI Receptionist</a> — AI booking assistant, try it live<br>• <a href=\"https://itxmerajkhan1.github.io/stadium/\" target=\"_blank\" rel=\"noopener\">Stadium Ticketing</a> — 3D seat booking<br>• <a href=\"https://preplab-ecat.netlify.app/\" target=\"_blank\" rel=\"noopener\">PrepLab</a> — ECAT study portal<br>• <a href=\"https://estudentportal.netlify.app/\" target=\"_blank\" rel=\"noopener\">ILMORA</a> — learning portal<br>The rest are on the Projects page of this site.";
+    if(has("clinic","receptionist","chatbot","booking","appointment","ai assistant","sarah"))
+      return ur ? "Meraj ka <b>Clinic AI Receptionist</b> patients ke sawalon ke jawab deta hai, appointment book karta hai aur receipt bhi banata hai — English aur Roman Urdu dono me. Live demo: <a href=\"https://refine-clinic-ai.netlify.app/\" target=\"_blank\" rel=\"noopener\">refine-clinic-ai.netlify.app</a><br>Aap ke business ke liye bhi aisa hi system ban sakta hai."
+                : "Meraj's <b>Clinic AI Receptionist</b> answers patient questions, books appointments and generates receipts — in English and Roman Urdu. Live demo: <a href=\"https://refine-clinic-ai.netlify.app/\" target=\"_blank\" rel=\"noopener\">refine-clinic-ai.netlify.app</a><br>The same system can be built for your business.";
+    if(has("book a call","call","contact","whatsapp","number","phone","baat","rabta","milna","hire"))
+      return ur ? "Meraj se seedha baat karne ke liye WhatsApp karein: <a href=\""+WA+"\" target=\"_blank\" rel=\"noopener\">+92 332 3242608</a><br>Apna naam aur kaam bata dein, Meraj khud reply karega aur call ka time fix kar dega."
+                : "To talk to Meraj directly, message him on WhatsApp: <a href=\""+WA+"\" target=\"_blank\" rel=\"noopener\">+92 332 3242608</a><br>Share your name and what you need, and Meraj will reply and fix a call time.";
+    if(has("remote","job","available","availability","freelance","intern"))
+      return ur ? "Meraj <b>remote job</b> ke liye available hai — React, TypeScript, Tailwind aur Firebase me kaam karta hai, aur client projects bhi leta hai. Baat karne ke liye WhatsApp: <a href=\""+WA+"\" target=\"_blank\" rel=\"noopener\">+92 332 3242608</a>"
+                : "Meraj is available for a <b>remote job</b> — he works with React, TypeScript, Tailwind and Firebase, and also takes client projects. WhatsApp him: <a href=\""+WA+"\" target=\"_blank\" rel=\"noopener\">+92 332 3242608</a>";
+    if(has("skill","stack","tech","react","language","technology"))
+      return ur ? "Meraj ka stack: <b>HTML, CSS, JavaScript, React, TypeScript, Tailwind CSS aur Firebase</b>. Sath me Three.js se 3D websites aur AI chatbots bhi banata hai."
+                : "Meraj's stack: <b>HTML, CSS, JavaScript, React, TypeScript, Tailwind CSS and Firebase</b>, plus Three.js for 3D websites and AI chatbots.";
+    if(has("who","kaun","kon hai","about","meraj kaun"))
+      return ur ? "Muhammed Meraj Khan Karachi se <b>Web &amp; Application Developer</b> hai. Wo premium websites, AI booking systems aur 3D web experiences banata hai. Ye portfolio usi ka kaam hai — Projects page pe sab live demos hain."
+                : "Muhammed Meraj Khan is a <b>Web &amp; Application Developer</b> from Karachi. He builds premium websites, AI booking systems and 3D web experiences. This portfolio is his work — live demos are on the Projects page.";
+    if(has("time","kitne din","deadline","delivery","kab milega","jaldi"))
+      return ur ? "Time kaam pe depend karta hai — landing page aam tor pe kuch din me, bari website zyada waqt leti hai. Sahi time Meraj khud confirm karega: <a href=\""+WA+"\" target=\"_blank\" rel=\"noopener\">WhatsApp +92 332 3242608</a>"
+                : "Timing depends on the work — a landing page usually takes a few days, bigger sites take longer. Meraj confirms the exact timeline himself: <a href=\""+WA+"\" target=\"_blank\" rel=\"noopener\">WhatsApp +92 332 3242608</a>";
+    if(has("thank","shukriya","great","nice","good","acha"))
+      return ur ? "Shukriya! Aur kuch poochna ho to main yahin hun. Meraj se seedha baat karni ho to <a href=\""+WA+"\" target=\"_blank\" rel=\"noopener\">WhatsApp</a> kar dein."
+                : "You're welcome! Ask me anything else, or <a href=\""+WA+"\" target=\"_blank\" rel=\"noopener\">WhatsApp Meraj</a> to talk directly.";
+    if(has("ecommerce","e-commerce","shop","store","online dukaan","dukaan"))
+      return ur ? "E-commerce website Meraj ke <b>Premium package (Rs 35,000)</b> me aati hai — products, cart aur order system ke sath. Details ke liye <a href=\""+WA+"\" target=\"_blank\" rel=\"noopener\">WhatsApp</a> pe apni shop ke baare me bata dein."
+                : "An e-commerce website is Meraj's <b>Premium package (Rs 35,000)</b> — products, cart and ordering included. <a href=\""+WA+"\" target=\"_blank\" rel=\"noopener\">WhatsApp him</a> with details about your shop.";
+    return ur ? "Ye baat Meraj khud behtar bata sakega. Aap usay WhatsApp kar dein: <a href=\""+WA+"\" target=\"_blank\" rel=\"noopener\">+92 332 3242608</a><br>Ya mujh se services, prices ya projects pooch lein."
+              : "Meraj can answer that better himself — WhatsApp him at <a href=\""+WA+"\" target=\"_blank\" rel=\"noopener\">+92 332 3242608</a><br>Or ask me about services, prices or projects.";
+  }
+
+  function botSay(html, done){
+    var typing=document.createElement("div"); typing.className="mkai-typing";
+    typing.innerHTML="<i></i><i></i><i></i>"; msgs.appendChild(typing); msgs.scrollTop=msgs.scrollHeight;
+    setTimeout(function(){ typing.remove(); addMsg(msgs,"bot",html); if(done)done(); },
+      Math.min(1400, 450 + plain(html).length*4));
+  }
+  function userSay(text){
+    text=(text||"").trim(); if(!text) return;
+    addMsg(msgs,"user",esc(text));
+    botSay(reply(text));
+  }
+  document.getElementById("mkaiSend").onclick=function(){ userSay(input.value); input.value=""; };
+  input.addEventListener("keydown",function(e){ if(e.key==="Enter"){ userSay(input.value); input.value=""; } });
+
+  function openPanel(){
+    panel.hidden=false; pill.hidden=true;
+    if(!greeted){ greeted=true;
+      botSay("Hi, I'm Meraj's AI assistant. Ask me about his work, services or prices — English ya Roman Urdu, dono chalega.");
+    }
+    setTimeout(function(){ input.focus(); },350);
+  }
+  function closePanel(){ endCall(true); panel.hidden=true; pill.hidden=false; }
+  pill.onclick=openPanel;
+  document.getElementById("mkaiClose").onclick=closePanel;
+
+  /* ---- voice ---- */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  function speak(text, done){
+    if(!window.speechSynthesis){ if(done)done(); return; }
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text); u.lang="en-US"; u.rate=1.02;
+    var vs=speechSynthesis.getVoices();
+    var v=vs.filter(function(x){return /^en[-_]/i.test(x.lang);})[0]; if(v)u.voice=v;
+    var called=false; function fin(){ if(!called){called=true; if(done)done();} }
+    u.onend=fin; u.onerror=fin;
+    speechSynthesis.speak(u);
+    setTimeout(fin, Math.max(4000, text.length*110));
+  }
+  function setStatus(html){ statusEl.innerHTML=html; }
+  function listen(){
+    if(!inCall) return;
+    if(!SR){
+      setStatus("Voice input is not supported in this browser");
+      addMsg(transcript,"bot","Your browser can't listen here (voice input works best in Chrome). Please end the call and type in chat, or WhatsApp Meraj at +92 332 3242608.");
+      return;
+    }
+    setStatus("Listening<span class=\"mkai-wave\"><i></i><i></i><i></i><i></i></span>");
+    recogWanted=true;
+    recog=new SR(); recog.lang="en-US"; recog.interimResults=false; recog.maxAlternatives=1;
+    recog.onresult=function(e){
+      var said=e.results[0][0].transcript;
+      addMsg(transcript,"user",esc(said)); addMsg(msgs,"user",esc(said));
+      var ans=reply(said);
+      setStatus("Speaking<span class=\"mkai-wave\"><i></i><i></i><i></i><i></i></span>");
+      addMsg(transcript,"bot",ans); addMsg(msgs,"bot",ans);
+      speak(plain(ans), function(){ if(inCall) listen(); });
+    };
+    recog.onerror=function(e){
+      if(!inCall||!recogWanted) return;
+      if(e.error==="not-allowed"||e.error==="service-not-allowed"){
+        setStatus("Microphone permission needed");
+        addMsg(transcript,"bot","I need microphone permission to hear you. Please allow the mic, or end the call and type in chat instead.");
+        recogWanted=false;
+      } else if(e.error==="no-speech"||e.error==="aborted"||e.error==="network"){
+        if(inCall) setTimeout(listen,600);
+      }
+    };
+    recog.onend=function(){};
+    try{ recog.start(); }catch(e){ setTimeout(listen,800); }
+  }
+  function startCall(){
+    inCall=true; callScr.hidden=false; transcript.innerHTML="";
+    setStatus("Calling…");
+    callTimers.push(setTimeout(function(){
+      if(!inCall) return;
+      var greet="Hi, I'm Meraj's AI assistant. Ask me about his services, prices or projects.";
+      addMsg(transcript,"bot",greet); addMsg(msgs,"bot",greet);
+      setStatus("Speaking<span class=\"mkai-wave\"><i></i><i></i><i></i><i></i></span>");
+      speak(greet, function(){ if(inCall) listen(); });
+    },1400));
+  }
+  function endCall(silent){
+    if(!inCall && callScr.hidden) return;
+    inCall=false; recogWanted=false;
+    callTimers.forEach(clearTimeout); callTimers=[];
+    if(recog){ try{recog.stop();}catch(e){} recog=null; }
+    if(window.speechSynthesis) speechSynthesis.cancel();
+    callScr.hidden=true;
+    if(!silent) addMsg(msgs,"bot","Call ended. Anything else? You can also WhatsApp Meraj at <a href=\""+WA+"\" target=\"_blank\" rel=\"noopener\">+92 332 3242608</a>.");
+  }
+  document.getElementById("mkaiCallBtn").onclick=startCall;
+  document.getElementById("mkaiEnd").onclick=function(){ endCall(false); };
+
+  /* mic dictation in chat */
+  var micBtn=document.getElementById("mkaiMic"), micRecog=null;
+  micBtn.onclick=function(){
+    if(micRecog){ try{micRecog.stop();}catch(e){} return; }
+    if(!SR){ botSay("Voice typing is not supported in this browser — it works best in Chrome. You can type your message instead."); return; }
+    micRecog=new SR(); micRecog.lang="en-US"; micRecog.interimResults=false;
+    micBtn.classList.add("listening"); input.placeholder="Listening… speak now";
+    micRecog.onresult=function(e){ var said=e.results[0][0].transcript; input.value=said; userSay(said); input.value=""; };
+    micRecog.onerror=function(){ botSay("I couldn't hear that — please check microphone permission, or type your message."); };
+    micRecog.onend=function(){ micRecog=null; micBtn.classList.remove("listening"); input.placeholder="Type a message…"; };
+    try{ micRecog.start(); }catch(e){ micRecog=null; micBtn.classList.remove("listening"); }
+  };
+})();
+</script>
+<!-- /MK AI ASSISTANT WIDGET -->
 </body>
 </html>
