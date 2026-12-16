@@ -4034,7 +4034,7 @@ if(stage){
 </style>
 <button class="mkai-pill" id="mkaiPill" aria-label="Talk to Meraj's AI assistant">
   <img class="mkai-photo" alt="Meraj Khan" /><span class="mkai-dot"></span>
-  <span><b>Talk to my AI assistant</b><span>Voice or chat, English ya Roman Urdu</span></span>
+  <span><b>Talk to my AI assistant</b><span>Voice or chat, any language</span></span>
 </button>
 <section class="mkai-panel" id="mkaiPanel" hidden aria-label="Meraj's AI assistant chat">
   <div class="mkai-head">
@@ -4143,11 +4143,45 @@ if(stage){
               : "Meraj can answer that better himself — WhatsApp him at <a href=\""+WA+"\" target=\"_blank\" rel=\"noopener\">+92 332 3242608</a><br>Or ask me about services, prices or projects.";
   }
 
+  var AI_URL="https://refine-clinic-ai.netlify.app/api/portfolio-chat";
+  var history=[], lastLang=(navigator.language||"en-US");
+  function detectLang(t){
+    if(/[\u0600-\u06FF]/.test(t)) return /[ےھڑےؤ]/.test(t)?"ur-PK":"ar-SA";
+    if(/[\u0900-\u097F]/.test(t)) return "hi-IN";
+    if(isUrdu(t)) return "ur-PK";
+    return null;
+  }
+  function linkify(t){
+    return esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,"<br>");
+  }
+  function aiReply(text, cb){
+    history.push({role:"user",text:text});
+    var ctrl=("AbortController" in window)?new AbortController():null;
+    var to=setTimeout(function(){ if(ctrl)ctrl.abort(); },15000);
+    fetch(AI_URL,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({messages:history.slice(-12)}),
+      signal:ctrl?ctrl.signal:undefined})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      clearTimeout(to);
+      if(d&&d.aiConnected&&d.reply){
+        history.push({role:"model",text:d.reply});
+        var dl=detectLang(d.reply)||detectLang(text); if(dl)lastLang=dl;
+        cb(linkify(d.reply));
+      } else { history.pop(); cb(reply(text)); }
+    })
+    .catch(function(){ clearTimeout(to); history.pop(); cb(reply(text)); });
+  }
   function botSay(html, done){
     var typing=document.createElement("div"); typing.className="mkai-typing";
     typing.innerHTML="<i></i><i></i><i></i>"; msgs.appendChild(typing); msgs.scrollTop=msgs.scrollHeight;
     setTimeout(function(){ typing.remove(); addMsg(msgs,"bot",html); if(done)done(); },
       Math.min(1400, 450 + plain(html).length*4));
+  }
+  function botSayAI(text){
+    var typing=document.createElement("div"); typing.className="mkai-typing";
+    typing.innerHTML="<i></i><i></i><i></i>"; msgs.appendChild(typing); msgs.scrollTop=msgs.scrollHeight;
+    aiReply(text,function(html){ typing.remove(); addMsg(msgs,"bot",html); });
   }
   var pendingLead=false;
   function userSay(text){
@@ -4159,12 +4193,7 @@ if(stage){
       botSay("Perfect, thank you. Tap here to send this to Meraj on WhatsApp and he will confirm your call time: <a href=\""+link+"\" target=\"_blank\" rel=\"noopener\">Send on WhatsApp</a><br>It takes about a minute.");
       return;
     }
-    if(text==="Book a call"){
-      pendingLead=true;
-      botSay("Great — it takes about a minute. Tell me your <b>name</b>, your <b>business</b> and a <b>good time</b> for the call, in one message. Example: <i>Ali, dental clinic in Dubai, tomorrow 5 PM</i>");
-      return;
-    }
-    botSay(reply(text));
+    botSayAI(text==="Book a call" ? "I want to book a call with Meraj about my project." : text);
   }
   document.getElementById("mkaiSend").onclick=function(){ userSay(input.value); input.value=""; };
   input.addEventListener("keydown",function(e){ if(e.key==="Enter"){ userSay(input.value); input.value=""; } });
@@ -4185,9 +4214,13 @@ if(stage){
   function speak(text, done){
     if(!window.speechSynthesis){ if(done)done(); return; }
     speechSynthesis.cancel();
-    var u=new SpeechSynthesisUtterance(text); u.lang="en-US"; u.rate=1.02;
+    var u=new SpeechSynthesisUtterance(text);
+    var dl=detectLang(text); if(dl)lastLang=dl;
+    u.lang=lastLang; u.rate=1.02;
     var vs=speechSynthesis.getVoices();
-    var v=vs.filter(function(x){return /^en[-_]/i.test(x.lang);})[0]; if(v)u.voice=v;
+    var pre=lastLang.split("-")[0].toLowerCase();
+    var v=vs.filter(function(x){return x.lang.toLowerCase().indexOf(pre)===0;})[0];
+    if(v)u.voice=v;
     var called=false; function fin(){ if(!called){called=true; if(done)done();} }
     u.onend=fin; u.onerror=fin;
     speechSynthesis.speak(u);
@@ -4203,14 +4236,17 @@ if(stage){
     }
     setStatus("Listening · <span id=\"mkaiTimer\">"+fmtTime(callSecs)+"</span><span class=\"mkai-wave\"><i></i><i></i><i></i><i></i></span>");
     recogWanted=true;
-    recog=new SR(); recog.lang="en-US"; recog.interimResults=false; recog.maxAlternatives=1;
+    recog=new SR(); recog.lang=lastLang; recog.interimResults=false; recog.maxAlternatives=1;
     recog.onresult=function(e){
       var said=e.results[0][0].transcript;
       addMsg(transcript,"user",esc(said)); addMsg(msgs,"user",esc(said));
-      var ans=reply(said);
-      setStatus("Speaking · <span id=\"mkaiTimer\">"+fmtTime(callSecs)+"</span><span class=\"mkai-wave\"><i></i><i></i><i></i><i></i></span>");
-      addMsg(transcript,"bot",ans); addMsg(msgs,"bot",ans);
-      speak(plain(ans), function(){ if(inCall) listen(); });
+      setStatus("Thinking · <span id=\"mkaiTimer\">"+fmtTime(callSecs)+"</span><span class=\"mkai-wave\"><i></i><i></i><i></i><i></i></span>");
+      aiReply(said,function(ans){
+        if(!inCall) return;
+        setStatus("Speaking · <span id=\"mkaiTimer\">"+fmtTime(callSecs)+"</span><span class=\"mkai-wave\"><i></i><i></i><i></i><i></i></span>");
+        addMsg(transcript,"bot",ans); addMsg(msgs,"bot",ans);
+        speak(plain(ans), function(){ if(inCall) listen(); });
+      });
     };
     recog.onerror=function(e){
       if(!inCall||!recogWanted) return;
@@ -4258,7 +4294,7 @@ if(stage){
   micBtn.onclick=function(){
     if(micRecog){ try{micRecog.stop();}catch(e){} return; }
     if(!SR){ botSay("Voice typing is not supported in this browser — it works best in Chrome. You can type your message instead."); return; }
-    micRecog=new SR(); micRecog.lang="en-US"; micRecog.interimResults=false;
+    micRecog=new SR(); micRecog.lang=lastLang; micRecog.interimResults=false;
     micBtn.classList.add("listening"); input.placeholder="Listening… speak now";
     micRecog.onresult=function(e){ var said=e.results[0][0].transcript; input.value=said; userSay(said); input.value=""; };
     micRecog.onerror=function(){ botSay("I couldn't hear that — please check microphone permission, or type your message."); };
