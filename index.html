@@ -856,32 +856,23 @@
   }
   @media (prefers-reduced-motion: reduce){.pipe-fill,.pipe-dot,.pipe-node{animation:none}.pipe-dot{display:none}}
 
-  /* ---------- GLASS COINS (Playground) — original build, site theme ---------- */
-  .coins-stage{position:relative;height:460px;overflow:hidden;background:radial-gradient(620px 300px at 50% 42%,color-mix(in srgb,var(--red) 7%,transparent),transparent 70%),var(--cream)}
-  @media(min-width:860px){.coins-stage{height:520px}}
-  .coins-row{position:absolute;left:0;display:flex;width:max-content;gap:44px;padding:0 22px;will-change:transform}
-  .coins-row.r1{top:52px;animation:coinsFlow 30s linear infinite}
-  .coins-row.r2{top:262px;animation:coinsFlowR 36s linear infinite}
-  @media(min-width:860px){.coins-row.r2{top:292px}}
-  .coins-stage:hover .coins-row{animation-play-state:paused}
-  @keyframes coinsFlow{to{transform:translateX(-50%)}}
-  @keyframes coinsFlowR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
-  .coin{flex:none;width:148px;height:148px;perspective:700px}
-  @media(max-width:640px){.coin{width:118px;height:118px}.coins-row{gap:30px}.coins-row.r1{top:64px}.coins-row.r2{top:252px}}
-  .coin-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:coinFlip 6s cubic-bezier(.45,0,.25,1) infinite;animation-delay:calc(var(--i)*-.85s)}
-  @keyframes coinFlip{0%,18%{transform:rotateY(0) translateY(0)}38%,58%{transform:rotateY(180deg) translateY(-14px)}78%,100%{transform:rotateY(360deg) translateY(0)}}
-  .coin-face{position:absolute;inset:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
-    background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95),rgba(255,255,255,.35) 42%,color-mix(in srgb,var(--tint) 34%,transparent) 78%,color-mix(in srgb,var(--tint) 52%,transparent));
-    border:1.5px solid color-mix(in srgb,var(--tint) 65%,var(--ink));
-    box-shadow:inset 0 0 0 7px rgba(255,255,255,.35),inset 0 -14px 26px color-mix(in srgb,var(--tint) 30%,transparent),0 18px 34px color-mix(in srgb,var(--tint) 34%,transparent),0 4px 10px rgba(23,18,14,.14);
-    color:var(--ink);text-align:center}
-  html[data-theme="dark"] .coin-face{background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.5),rgba(255,255,255,.14) 42%,color-mix(in srgb,var(--tint) 30%,transparent) 80%);color:#F2EEE3}
-  .coin-face::after{content:"";position:absolute;inset:11px;border-radius:50%;border:1px dashed color-mix(in srgb,var(--tint) 70%,transparent)}
-  .coin-face b{font-size:31px;font-weight:900;font-stretch:80%;letter-spacing:-.01em;line-height:1}
-  .coin-face span{font-size:10.5px;font-weight:850;text-transform:uppercase;letter-spacing:.1em;opacity:.72}
-  .coin-back{transform:rotateY(180deg)}
-  .coin-back b{font-size:24px;color:var(--red)}
-  @media (prefers-reduced-motion: reduce){.coins-row,.coin-in{animation:none}}
+  /* ---------- CARD SWAP (Playground) — React Bits CardSwap, light theme, site colours ---------- */
+  .swap-stage{position:relative;height:540px;overflow:hidden;background:radial-gradient(640px 320px at 50% 46%,color-mix(in srgb,var(--red) 6%,transparent),transparent 70%),var(--cream);outline:none;-webkit-tap-highlight-color:transparent}
+  @media(min-width:860px){.swap-stage{height:620px}}
+  .swap-stage:focus-visible{box-shadow:inset 0 0 0 2px var(--red)}
+  .swap-stack{position:absolute;left:50%;top:50%;width:460px;height:340px;perspective:900px;transform:translate(-50%,-50%)}
+  .swap-slot{position:absolute;inset:0;border-radius:18px;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#FFFFFF 0%,#F6F1E4 100%);color:var(--ink);box-shadow:0 30px 60px -28px rgba(23,18,14,.38),0 10px 24px -14px rgba(23,18,14,.22),inset 0 0 0 1px rgba(23,18,14,.09),inset 0 1px 0 #fff;user-select:none;-webkit-user-select:none;touch-action:pan-y;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform}
+  html[data-theme="dark"] .swap-slot{background:linear-gradient(180deg,#2A241E 0%,#1E1A15 100%);box-shadow:0 30px 60px -28px rgba(0,0,0,.75),0 10px 24px -14px rgba(0,0,0,.55),inset 0 0 0 1px rgba(242,238,227,.12)}
+  .swap-shade{position:absolute;inset:0;z-index:3;border-radius:inherit;background:#F8F5EC;opacity:0;pointer-events:none}
+  html[data-theme="dark"] .swap-shade{background:#100E15}
+  .swap-item{display:flex;flex-direction:column;gap:6px;height:100%;padding:6px;box-sizing:border-box}
+  .swap-head{display:flex;flex:none;align-items:center;gap:10px;min-width:0;height:30px;padding:0 6px}
+  .swap-badge{display:grid;flex:none;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(23,18,14,.06);font-size:10.5px;font-weight:850;color:var(--red)}
+  html[data-theme="dark"] .swap-badge{background:rgba(242,238,227,.1)}
+  .swap-title{overflow:hidden;font-size:14px;font-weight:800;line-height:1.2;letter-spacing:-.01em;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase}
+  .swap-media{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:12px;background:rgba(23,18,14,.05)}
+  .swap-media img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none;-webkit-user-drag:none}
+  .swap-media::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(23,18,14,.07);pointer-events:none}
 
   /* ---------- CURSOR TEXT (Playground) — original build, site theme ---------- */
   .cursor-stage{position:relative;height:460px;overflow:hidden;background:var(--cream);display:grid;place-items:center}
@@ -1414,13 +1405,10 @@
   </section>
 
 
-  <section class="pg-sec" aria-label="Glass Coins">
-    <div class="pg-sec-head"><span class="pg-no">04</span><h3>Glass Coins</h3><p>My stack as glowing glass coins — flipping and flowing in a seamless loop. Great for skills, features or product highlights.</p></div>
-    <div class="pg-frame"><div class="coins-stage" aria-hidden="true">
-      <div class="coins-row r1"><div class="coin" style="--i:0;--tint:#61DAFB"><div class="coin-in"><div class="coin-face"><b>Re</b><span>React</span></div><div class="coin-face coin-back"><b>MK</b><span>Meraj Khan</span></div></div></div><div class="coin" style="--i:1;--tint:#3178C6"><div class="coin-in"><div class="coin-face"><b>TS</b><span>TypeScript</span></div><div class="coin-face coin-back"><b>MK</b><span>Meraj Khan</span></div></div></div><div class="coin" style="--i:2;--tint:#38BDF8"><div class="coin-in"><div class="coin-face"><b>Tw</b><span>Tailwind</span></div><div class="coin-face coin-back"><b>MK</b><span>Meraj Khan</span></div></div></div><div class="coin" style="--i:3;--tint:#FFCA28"><div class="coin-in"><div class="coin-face"><b>Fb</b><span>Firebase</span></div><div class="coin-face coin-back"><b>MK</b><span>Meraj Khan</span></div></div></div><div class="coin" style="--i:0;--tint:#61DAFB"><div class="coin-in"><div class="coin-face"><b>Re</b><span>React</span></div><div class="coin-face coin-back"><b>MK</b><span>Meraj Khan</span></div></div></div><div class="coin" style="--i:1;--tint:#3178C6"><div class="coin-in"><div class="coin-face"><b>TS</b><span>TypeScript</span></div><div class="coin-face coin-back"><b>MK</b><span>Meraj Khan</span></div></div></div><div class="coin" style="--i:2;--tint:#38BDF8"><div class="coin-in"><div class="coin-face"><b>Tw</b><span>Tailwind</span></div><div class="coin-face coin-back"><b>MK</b><span>Meraj Khan</span></div></div></div><div class="coin" style="--i:3;--tint:#FFCA28"><div class="coin-in"><div class="coin-face"><b>Fb</b><span>Firebase</span></div><div class="coin-face coin-back"><b>MK</b><span>Meraj Khan</span></div></div></div></div>
-      <div class="coins-row r2"><div class="coin" style="--i:4;--tint:#F7DF1E"><div class="coin-in"><div class="coin-face"><b>JS</b><span>JavaScript</span></div><div class="coin-face coin-back"><b>MK</b><span>Meraj Khan</span></div></div></div><div class="coin" style="--i:5;--tint:#E8442A"><div class="coin-in"><div class="coin-face"><b>&lt;/&gt;</b><span>HTML · CSS</span></div><div class="coin-face coin-back"><b>MK</b><span>Meraj Khan</span></div></div></div><div class="coin" style="--i:6;--tint:#8F8678"><div class="coin-in"><div class="coin-face"><b>Git</b><span>GitHub</span></div><div class="coin-face coin-back"><b>MK</b><span>Meraj Khan</span></div></div></div><div class="coin" style="--i:7;--tint:#1F7A6D"><div class="coin-in"><div class="coin-face"><b>3D</b><span>Three.js</span></div><div class="coin-face coin-back"><b>MK</b><span>Meraj Khan</span></div></div></div><div class="coin" style="--i:4;--tint:#F7DF1E"><div class="coin-in"><div class="coin-face"><b>JS</b><span>JavaScript</span></div><div class="coin-face coin-back"><b>MK</b><span>Meraj Khan</span></div></div></div><div class="coin" style="--i:5;--tint:#E8442A"><div class="coin-in"><div class="coin-face"><b>&lt;/&gt;</b><span>HTML · CSS</span></div><div class="coin-face coin-back"><b>MK</b><span>Meraj Khan</span></div></div></div><div class="coin" style="--i:6;--tint:#8F8678"><div class="coin-in"><div class="coin-face"><b>Git</b><span>GitHub</span></div><div class="coin-face coin-back"><b>MK</b><span>Meraj Khan</span></div></div></div><div class="coin" style="--i:7;--tint:#1F7A6D"><div class="coin-in"><div class="coin-face"><b>3D</b><span>Three.js</span></div><div class="coin-face coin-back"><b>MK</b><span>Meraj Khan</span></div></div></div></div>
-    </div></div>
-    <p class="pg-hint">Hover to pause · every coin is a skill I build with</p>
+  <section class="pg-sec" aria-label="Card Swap">
+    <div class="pg-sec-head"><span class="pg-no">04</span><h3>Card Swap</h3><p>A stacked deck that swaps itself — show your products, projects or offers one card at a time. Drag the front card to fling it to the back.</p></div>
+    <div class="pg-frame"><div id="cardSwap"></div></div>
+    <p class="pg-hint">Drag or fling the front card · click a card behind to bring it front</p>
   </section>
 
   <section class="pg-sec" aria-label="Cursor Text">
@@ -3486,11 +3474,244 @@ react/cjs/react-jsx-runtime.production.min.js:
     return { wake:function(){ resize(); } };
   }
 
+
+  /* ================= CardSwap =================
+     delay 4000, autoplay, pauseOnHover, draggable, parallax .5,
+     hoverSpread .12, dim .5, cardRadius 18, theme light (site cream) */
+  function initCardSwap(){
+    var host = document.getElementById("cardSwap");
+    if(!host || host.dataset.done || !projects.length) return null;
+    host.dataset.done = "1";
+    var W=460,H=340,DX=60,DY=70,DZ=90,SKEW=6,VISIBLE=4,DELAY=4000;
+    var stage = el("div","swap-stage",host);
+    stage.tabIndex = 0;
+    stage.setAttribute("role","region");
+    stage.setAttribute("aria-roledescription","carousel");
+    stage.setAttribute("aria-label","Project card stack");
+    var stack = el("div","swap-stack",stage);
+    var cards = projects.slice(0,8).map(function(p,i){
+      var slot = el("div","swap-slot",stack);
+      slot.dataset.swapIndex = i;
+      var item = el("div","swap-item",slot);
+      var head = el("div","swap-head",item);
+      var badge = el("span","swap-badge",head); badge.textContent = ("0"+(i+1)).slice(-2);
+      var title = el("span","swap-title",head); title.textContent = p.title;
+      var media = el("div","swap-media",item);
+      var img = document.createElement("img");
+      img.src = p.image; img.alt = p.title; img.draggable = false;
+      media.appendChild(img);
+      var shade = el("span","swap-shade",slot); shade.setAttribute("aria-hidden","true");
+      return { el:slot, shade:shade, index:i };
+    });
+    var count = cards.length;
+    var order = cards.map(function(c){ return c.index; });
+    var spread = 0, spreadGoal = 0, hovered = false, overCard = false;
+    var inView = true, timer = 0, animating = false, drag = null, dragged = false;
+    var scale = 1;
+
+    function slotPos(pos){
+      var q = Math.min(pos, VISIBLE);
+      var sp = 1 + spread;
+      return { x:(q*DX - (VISIBLE-1)*DX/2) * sp, y:(-q*DY + (VISIBLE-1)*DY/2) * sp, z:-q*DZ };
+    }
+    function paint(card, pos, extra){
+      var t = slotPos(pos);
+      var x = t.x + (extra ? extra.x : 0), y = t.y + (extra ? extra.y : 0);
+      var r = extra && extra.r ? extra.r : 0;
+      card.el.style.transform = "translate3d("+x.toFixed(1)+"px,"+y.toFixed(1)+"px,"+t.z+"px) rotate("+r.toFixed(2)+"deg) skewY("+SKEW+"deg)";
+      card.el.style.zIndex = extra && extra.top ? 1000 : String(10 + (count - pos) * 2);
+      var fade = Math.max(0, Math.min(1, VISIBLE - pos));
+      card.el.style.opacity = fade < 1 ? fade.toFixed(2) : "";
+      card.el.style.visibility = fade <= 0.01 ? "hidden" : "";
+      card.el.style.pointerEvents = fade <= 0.01 ? "none" : "";
+      card.el.style.cursor = pos === 0 ? "grab" : "pointer";
+      card.shade.style.opacity = (0.5 * 0.62 * Math.min(1, pos / Math.max(1, VISIBLE-1))).toFixed(3);
+      if(pos === 0) card.el.setAttribute("data-front",""); else card.el.removeAttribute("data-front");
+    }
+    function render(animate){
+      order.forEach(function(idx, pos){
+        var card = cards[idx];
+        card.el.style.transition = animate && !reduced
+          ? "transform .65s cubic-bezier(.22,1.25,.36,1) " + (pos*45) + "ms, opacity .4s ease"
+          : "none";
+        paint(card, pos);
+      });
+    }
+    function fit(){
+      var w = stage.clientWidth || 1, h = stage.clientHeight || 1;
+      scale = Math.min(1, (w - 28) / (W + (VISIBLE-1)*DX + 60), (h - 28) / (H + (VISIBLE-1)*DY + 60));
+      if(!(scale > 0)) scale = 1;
+      stack.style.transform = "translate(-50%,-50%) scale(" + scale.toFixed(4) + ")";
+    }
+    function paused(){
+      return reduced || count < 2 || overCard || !!drag || animating || !inView ||
+             pgPage.hidden || document.visibilityState === "hidden";
+    }
+    function schedule(){
+      clearTimeout(timer); timer = 0;
+      if(paused()) return;
+      timer = setTimeout(function(){ timer = 0; next(); }, DELAY);
+    }
+    function next(dir, tilt, velocity){
+      if(count < 2 || animating) { schedule(); return; }
+      var front = cards[order[0]];
+      order = order.slice(1).concat(order[0]);
+      if(reduced){ render(false); schedule(); return; }
+      animating = true;
+      var d = dir || { x:0, y:1 };
+      var reach = Math.abs(d.x) * W + Math.abs(d.y) * H + 40;
+      front.el.style.transition = "transform .5s cubic-bezier(.5,0,.8,.4)";
+      var base = slotPos(0);
+      paint(front, 0, { x:d.x*reach, y:d.y*reach, r:tilt || 0, top:true });
+      front.el.style.transform = "translate3d("+(base.x + d.x*reach).toFixed(1)+"px,"+(base.y + d.y*reach).toFixed(1)+"px,0px) rotate("+(tilt||0).toFixed(2)+"deg) skewY("+SKEW+"deg)";
+      order.forEach(function(idx, pos){
+        if(idx === front.index) return;
+        var card = cards[idx];
+        card.el.style.transition = "transform .65s cubic-bezier(.22,1.25,.36,1) " + (pos*45) + "ms, opacity .4s ease";
+        paint(card, pos);
+      });
+      setTimeout(function(){
+        front.el.style.transition = "transform .6s cubic-bezier(.22,1.1,.36,1), opacity .4s ease";
+        paint(front, count - 1);
+        setTimeout(function(){ animating = false; schedule(); }, 320);
+      }, 430);
+      schedule();
+    }
+    function prev(){
+      if(count < 2 || animating) return;
+      order = [order[count-1]].concat(order.slice(0, count-1));
+      render(true);
+      schedule();
+    }
+    function goTo(index){
+      var pos = order.indexOf(index);
+      if(pos <= 0 || animating) return;
+      order = order.slice(pos).concat(order.slice(0, pos));
+      render(true);
+      schedule();
+    }
+
+    /* hover: spread + parallax + pause */
+    var raf = 0;
+    function spreadLoop(){
+      raf = 0;
+      spread += (spreadGoal - spread) * 0.14;
+      if(Math.abs(spreadGoal - spread) < 0.001) spread = spreadGoal;
+      if(!drag && !animating) order.forEach(function(idx, pos){ paint(cards[idx], pos); });
+      if(spread !== spreadGoal) raf = requestAnimationFrame(spreadLoop);
+    }
+    stage.addEventListener("pointermove", function(e){
+      if(e.pointerType === "touch") return;
+      var r = stage.getBoundingClientRect();
+      var nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / Math.max(1, r.width)) * 2 - 1));
+      var ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / Math.max(1, r.height)) * 2 - 1));
+      stack.style.perspectiveOrigin = (50 + nx * 17.5) + "% " + (50 + ny * 17.5) + "%";
+      hovered = true; spreadGoal = reduced ? 0 : 0.12;
+      var over = !!(e.target.closest && e.target.closest(".swap-slot"));
+      if(over !== overCard){ overCard = over; schedule(); }
+      if(!raf) raf = requestAnimationFrame(spreadLoop);
+    });
+    stage.addEventListener("pointerleave", function(e){
+      if(e.pointerType === "touch" || (drag && drag.active)) return;
+      hovered = false; overCard = false; spreadGoal = 0;
+      stack.style.perspectiveOrigin = "50% 50%";
+      if(!raf) raf = requestAnimationFrame(spreadLoop);
+      schedule();
+    });
+
+    /* drag / fling the front card */
+    stage.addEventListener("pointerdown", function(e){
+      dragged = false;
+      if(e.button > 0 || count < 2 || animating) return;
+      var t = e.target.closest && e.target.closest(".swap-slot");
+      if(!t || !stage.contains(t)) return;
+      var index = Number(t.dataset.swapIndex);
+      if(index !== order[0]) return;
+      drag = { id:e.pointerId, index:index, startX:e.clientX, startY:e.clientY, active:false, samples:[] };
+      schedule();
+    });
+    stage.addEventListener("pointermove", function(e){
+      if(!drag || drag.id !== e.pointerId) return;
+      var dx = (e.clientX - drag.startX) / scale;
+      var dy = (e.clientY - drag.startY) / scale;
+      if(!drag.active){
+        if(Math.hypot(dx, dy) < 5) return;
+        drag.active = true; dragged = true;
+        cards[drag.index].el.style.transition = "none";
+        cards[drag.index].el.style.cursor = "grabbing";
+        try{ stage.setPointerCapture(e.pointerId); }catch(err){}
+      }
+      var card = cards[drag.index];
+      paint(card, 0, { x:dx, y:dy, r:Math.max(-9, Math.min(9, dx * 0.035)), top:true });
+      var now = performance.now();
+      drag.samples.push({ x:dx, y:dy, t:now });
+      while(drag.samples.length > 2 && now - drag.samples[0].t > 90) drag.samples.shift();
+      drag.dx = dx; drag.dy = dy;
+    });
+    function endDrag(e){
+      if(!drag || drag.id !== e.pointerId) return;
+      var d = drag; drag = null;
+      if(!d.active){ schedule(); return; }
+      var card = cards[d.index];
+      card.el.style.cursor = "";
+      var first = d.samples[0], last = d.samples[d.samples.length - 1];
+      var span = first && last ? Math.max(0.016, (last.t - first.t) / 1000) : 1;
+      var vx = first && last && last !== first ? (last.x - first.x) / span : 0;
+      var vy = first && last && last !== first ? (last.y - first.y) / span : 0;
+      var dist = Math.hypot(d.dx || 0, d.dy || 0);
+      var fling = Math.hypot(vx, vy);
+      if(e.type !== "pointercancel" && (dist > Math.min(W, H) * 0.3 || fling > 700)){
+        var aimX = (d.dx || 0) + vx * 0.12, aimY = (d.dy || 0) + vy * 0.12;
+        var len = Math.hypot(aimX, aimY) || 1;
+        next({ x:aimX/len, y:aimY/len }, Math.max(-9, Math.min(9, (d.dx||0) * 0.035)));
+      } else {
+        card.el.style.transition = "transform .55s cubic-bezier(.22,1.25,.36,1)";
+        paint(card, 0);
+        schedule();
+      }
+    }
+    stage.addEventListener("pointerup", endDrag);
+    stage.addEventListener("pointercancel", endDrag);
+
+    stage.addEventListener("click", function(e){
+      if(dragged){ dragged = false; return; }
+      var t = e.target.closest && e.target.closest(".swap-slot");
+      if(!t || !stage.contains(t)) return;
+      goTo(Number(t.dataset.swapIndex));
+    });
+    stage.addEventListener("keydown", function(e){
+      if(e.key === "ArrowRight" || e.key === "ArrowDown"){ e.preventDefault(); next(); }
+      else if(e.key === "ArrowLeft" || e.key === "ArrowUp"){ e.preventDefault(); prev(); }
+    });
+    document.addEventListener("visibilitychange", schedule);
+    if(window.ResizeObserver) new ResizeObserver(function(){ fit(); }).observe(stage);
+    if(window.IntersectionObserver){
+      new IntersectionObserver(function(entries){
+        inView = entries[entries.length-1].isIntersecting;
+        schedule();
+      }).observe(stage);
+    }
+    fit();
+    render(false);
+    /* intro: fan out from the front card */
+    if(!reduced){
+      order.forEach(function(idx, pos){
+        if(pos === 0) return;
+        var card = cards[idx];
+        card.el.style.transition = "none";
+        paint(card, 0);
+      });
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ render(true); }); });
+    }
+    schedule();
+    return { wake:function(){ fit(); render(false); schedule(); } };
+  }
+
   /* ---------- lazy init + wake when the page is shown ---------- */
   var parts=null;
   function initPlayground(){
     if(parts) return;
-    parts=[initFlowingMenu(),initInfiniteMenu(),initDomeGallery()];
+    parts=[initFlowingMenu(),initInfiniteMenu(),initDomeGallery(),initCardSwap()];
   }
   window.__pgWake=function(){
     if(pgPage.hidden) return;
