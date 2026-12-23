@@ -4234,7 +4234,7 @@ if(stage){
     speechSynthesis.getVoices();
     if(speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged",function(){ speechSynthesis.getVoices(); });
   }
-  function speak(text, done){
+  function speakBrowser(text, done){
     if(!window.speechSynthesis){ if(done)done(); return; }
     speechSynthesis.cancel();
     var u=new SpeechSynthesisUtterance(text);
@@ -4246,6 +4246,39 @@ if(stage){
     u.onend=fin; u.onerror=fin;
     speechSynthesis.speak(u);
     setTimeout(fin, Math.max(4000, text.length*110));
+  }
+  /* ElevenLabs voice first, browser female voice fallback */
+  var ELEVENLABS_TTS = "https://mk-automations.netlify.app/.netlify/functions/tts";
+  var ttsAudio = null, ttsSeq = 0;
+  function stopTts(){ ttsSeq++; if(ttsAudio){ try{ ttsAudio.pause(); }catch(e){} ttsAudio = null; } }
+  function speak(text, done){
+    var my = ++ttsSeq;
+    if(ttsAudio){ try{ ttsAudio.pause(); }catch(e){} ttsAudio = null; }
+    if(window.speechSynthesis) speechSynthesis.cancel();
+    var called = false;
+    function fin(){ if(!called){ called = true; if(done) done(); } }
+    function fallback(){ if(my === ttsSeq && !called) speakBrowser(text, fin); }
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var to = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 15000);
+    fetch(ELEVENLABS_TTS, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: String(text).slice(0, 600) }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function(r){
+      clearTimeout(to);
+      if(!r.ok) throw new Error("tts " + r.status);
+      return r.blob();
+    }).then(function(blob){
+      if(my !== ttsSeq){ fin(); return; }
+      var url = URL.createObjectURL(blob);
+      ttsAudio = new Audio(url);
+      ttsAudio.onended = function(){ URL.revokeObjectURL(url); fin(); };
+      ttsAudio.onerror = function(){ URL.revokeObjectURL(url); fallback(); };
+      var pr = ttsAudio.play();
+      if(pr && pr.catch) pr.catch(function(){ fallback(); });
+      setTimeout(fin, Math.max(10000, String(text).length * 160));
+    }).catch(function(){ clearTimeout(to); fallback(); });
   }
   function setStatus(html){ statusEl.innerHTML=html; }
   function listen(){
@@ -4304,6 +4337,7 @@ if(stage){
     callTimers.forEach(clearTimeout); callTimers=[];
     if(recog){ try{recog.stop();}catch(e){} recog=null; }
     if(window.speechSynthesis) speechSynthesis.cancel();
+    stopTts();
     callScr.hidden=true;
     if(!silent) addMsg(msgs,"bot","Call ended. Anything else? You can also WhatsApp Meraj at <a href=\""+WA+"\" target=\"_blank\" rel=\"noopener\">+92 332 3242608</a>.");
   }
